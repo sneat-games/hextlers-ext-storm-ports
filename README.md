@@ -2,6 +2,10 @@
 
 **When a seven is rolled, ports close for the rest of that turn.**
 
+## [Play it in your browser](https://hextlers.com/play/github.com/sneat-games/hextlers-ext-storm-ports)
+
+No account and nothing to install. Send the link to a friend to play the same rule.
+
 You own the wood port, so two wood usually buy you any other card. Then you roll a seven. The port shuts: this turn the bank wants four wood, as it does from everyone else. On the next turn your port is open again.
 
 - The four-for-one trade with the bank still works.
@@ -22,7 +26,7 @@ This is also an example to copy for your own rule. It is three short files:
 
 The [manifest](pack/manifest.json) names the event and the statistic that the game records. The tests compare the policy with the Lean model in all 48 cases, and its answer to the game for every roll.
 
-## Play it
+## Play it in a terminal
 
 Build the [Hextlers command-line tool](https://github.com/sneat-games/hextlers-go/blob/main/docs/local-play.md#play-with-your-own-rule), then run it with this repository's `pack` folder:
 
@@ -31,6 +35,8 @@ hextler play -extension path/to/hextlers-ext-storm-ports/pack
 ```
 
 It needs the `match.house-rules@1` interface, from Standard pack revision 20, and combines with Farm, Iron World and Guilds & Knights.
+
+[How to share your own rule](https://github.com/sneat-games/hextlers/blob/main/docs/extensions.md#share-a-house-rule)
 
 ## Check a change
 
