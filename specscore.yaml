@@ -1,0 +1,12 @@
+# SpecsCore Repo Config Schema: https://specscore.org/repo-config
+
+project:
+    title: Hextlers Storm Ports
+    host: github.com
+    org: sneat-games
+    repo: hextlers-ext-storm-ports
+
+# Required before using Plan commands; may point to this repository.
+# plans_repo: owner/repository
+
+plans_repo: sneat-games/hextlers-ext-storm-ports

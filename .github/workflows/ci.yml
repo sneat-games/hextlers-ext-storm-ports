@@ -1,0 +1,54 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # There is only one scope. Even a spec-only change must run the full journey.
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install Specs Core CLI 0.68.1
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/specscore/specscore-cli/releases/download/v0.68.1/specscore_0.68.1_linux_amd64.tar.gz -o specscore.tar.gz
+          echo '2673eb3b0bb3c054798ca8dbf4bc4b4a7095ca8ea9f8bf2a774c9ca44fa927e9  specscore.tar.gz' | sha256sum --check
+          mkdir specscore-bin
+          tar xzf specscore.tar.gz -C specscore-bin specscore
+          echo "$RUNNER_TEMP/specscore-bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: '1.27.3'
+          cache: false
+      - name: Install Lean 4.36.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst -o lean.tar.zst
+          echo '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  lean.tar.zst' | sha256sum --check
+          tar --zstd -xf lean.tar.zst
+          echo "$RUNNER_TEMP/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+      - name: Verify requirements and match conformance
+        env:
+          GOTOOLCHAIN: local
+        run: bash check.sh
+  ci-ok:
+    if: always()
+    needs: [validate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: test "${{ needs.validate.result }}" = success

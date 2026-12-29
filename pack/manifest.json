@@ -1,0 +1,20 @@
+{
+  "id": "storm-ports",
+  "revision": 1,
+  "provides": ["trade.storm-ports@1"],
+  "requires": ["match.local@2", "match.house-rules@1"],
+  "rule": "storm-ports#req:closed-ports",
+  "action": {
+    "name": "storm",
+    "inputs": [["0", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], ["port", "regular"]],
+    "accept": "open",
+    "reject": ["closed"],
+    "event": "storm-ports.open",
+    "metric": "storm-ports.trades"
+  },
+  "records": {
+    "ports": {"event": "Ports closed", "stat": "Turns with closed ports"}
+  },
+  "proofs": ["success", "rejection", "once"],
+  "successes": 23
+}
